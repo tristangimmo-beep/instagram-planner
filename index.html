@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Planner — Tristan Guillot</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E2DDD5;
+    --border2: #C8C3B8;
+    --text: #1A1814;
+    --text2: #6B6560;
+    --text3: #A8A29A;
+    --accent: #1A1814;
+    --accent-light: #F0EDE6;
+
+    --pink: #F5E6E8;
+    --pink-text: #8B3A45;
+    --coral: #FAF0E8;
+    --coral-text: #8B5A2B;
+    --sage: #E8F0E8;
+    --sage-text: #3A6B3A;
+    --sky: #E8EEF5;
+    --sky-text: #2B4F8B;
+    --gold: #F5F0E0;
+    --gold-text: #7A6B2A;
+
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .header-brand h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .header-brand span {
+    font-size: 12px;
+    color: var(--text3);
+    font-weight: 300;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 3px;
+  }
+  .tab {
+    padding: 5px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* MAIN */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 32px;
+  }
+
+  /* NAV ROW */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+  .nav-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .btn-today {
+    font-size: 12px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-today:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-new {
+    font-size: 13px;
+    padding: 7px 16px;
+    border: none;
+    background: var(--text);
+    color: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: opacity 0.15s;
+  }
+  .btn-new:hover { opacity: 0.85; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    flex: 1;
+  }
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-value { font-size: 22px; font-family: 'DM Serif Display', serif; font-weight: 400; }
+
+  /* WEEK GRID */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  .day-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 12px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.15s;
+  }
+  .day-col.is-today { border-color: var(--text); }
+  .day-col.is-today .day-num { background: var(--text); color: #fff; }
+  .day-header-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .day-name { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .day-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .post-chip {
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    border: none;
+    text-align: left;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.3;
+    transition: opacity 0.12s;
+  }
+  .post-chip:hover { opacity: 0.8; }
+  .post-chip .chip-title { font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .post-chip .chip-meta { font-size: 10px; opacity: 0.75; margin-top: 2px; }
+  .day-add {
+    margin-top: auto;
+    width: 100%;
+    border: 1px dashed var(--border2);
+    background: transparent;
+    border-radius: 7px;
+    padding: 5px;
+    font-size: 11px;
+    color: var(--text3);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .day-add:hover { background: var(--surface2); color: var(--text2); border-color: var(--text2); }
+
+  /* MONTH GRID */
+  .month-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .month-wday {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 0;
+  }
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .month-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px;
+    min-height: 90px;
+    cursor: default;
+  }
+  .month-cell.other-month { background: var(--bg); opacity: 0.5; }
+  .month-cell.is-today { border-color: var(--text); }
+  .month-cell.is-today .month-day-num { background: var(--text); color: #fff; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+  .month-day-num { font-size: 12px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+  .month-chip {
+    display: block;
+    width: 100%;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+    font-weight: 500;
+  }
+  .month-add-btn {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-size: 16px;
+    cursor: pointer;
+    text-align: center;
+    padding: 2px 0;
+    margin-top: 2px;
+  }
+  .month-add-btn:hover { color: var(--text2); }
+
+  /* LIST VIEW */
+  .list-view { display: flex; flex-direction: column; gap: 8px; }
+  .list-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 100px 1fr auto auto auto;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .list-item:hover { border-color: var(--border2); }
+  .list-date { font-size: 12px; color: var(--text2); }
+  .list-title { font-weight: 500; font-size: 14px; }
+  .list-pilier { font-size: 12px; color: var(--text3); }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .fmt-Photo { background: var(--sky); color: var(--sky-text); }
+  .fmt-Réel { background: var(--coral); color: var(--coral-text); }
+  .fmt-Carrousel { background: var(--gold); color: var(--gold-text); }
+  .fmt-Story { background: var(--pink); color: var(--pink-text); }
+  .stat-Idée { background: var(--surface2); color: var(--text2); }
+  .stat-Rédigé { background: var(--sky); color: var(--sky-text); }
+  .stat-Prêt { background: var(--gold); color: var(--gold-text); }
+  .stat-Publié { background: var(--sage); color: var(--sage-text); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,24,20,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    width: 560px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+  }
+  .modal-close {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .form-row { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--text); background: var(--surface); }
+  .form-textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-delete {
+    border: none;
+    background: transparent;
+    color: #C0392B;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    padding: 6px 0;
+  }
+  .btn-delete:hover { text-decoration: underline; }
+  .footer-right { display: flex; gap: 8px; }
+  .btn-cancel {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .btn-save {
+    padding: 8px 20px;
+    border: none;
+    background: var(--text);
+    color: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn-save:hover { opacity: 0.85; }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 32px 0; color: var(--text3); font-size: 13px; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+  }
+  .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <h1>Instagram Planner</h1>
+    <span>@tristanguillot.immo</span>
+  </div>
+  <div class="header-actions">
+    <div class="tabs">
+      <button class="tab active" onclick="switchView('week')">Semaine</button>
+      <button class="tab" onclick="switchView('month')">Mois</button>
+      <button class="tab" onclick="switchView('list')">Liste</button>
+    </div>
+    <button class="btn-new" onclick="openNew(null)">+ Nouveau post</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="stats-bar" id="stats-bar"></div>
+
+  <div class="nav-row">
+    <div class="nav-controls">
+      <button class="nav-btn" onclick="navPrev()">&#8249;</button>
+      <span class="nav-label" id="nav-label"></span>
+      <button class="nav-btn" onclick="navNext()">&#8250;</button>
+      <button class="btn-today" onclick="goToday()">Aujourd'hui</button>
+    </div>
+  </div>
+
+  <div id="filter-bar-container"></div>
+  <div id="content"></div>
+</div>
+
+<div id="modal-container"></div>
+
+<script>
+const DAYS_SHORT = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const MONTHS_SHORT = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
+const FORMATS = ['Photo','Réel','Carrousel','Story'];
+const STATUTS = ['Idée','Rédigé','Prêt','Publié'];
+const PILIERS = ['Marché / Data','Storytelling','Conseil pratique','Opinion','Présentation'];
+
+let currentView = 'week';
+let currentWeekStart = getWeekStart(new Date());
+let currentMonth = new Date();
+let filterStatut = 'Tous';
+let nextId = 2;
+
+let posts = loadPosts();
+
+function loadPosts() {
+  try {
+    const saved = localStorage.getItem('ig_planner_posts');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return [{
+    id: 1,
+    date: '2026-03-20',
+    titre: 'Post épinglé — présentation',
+    format: 'Photo',
+    statut: 'Prêt',
+    pilier: 'Storytelling',
+    visuel: 'Photo de moi dans le 18e, en mouvement dans la rue',
+    objectif: 'Post épinglé — ancre du profil, première impression',
+    legende: "Mon premier achat locatif, je l'ai fait un peu sous pression.\n\nÇa faisait plusieurs mois que je cherchais. J'ai craqué sur un T3 — un peu cher, des travaux de rafraîchissement à prévoir, et une seule chambre qui allait rendre la location plus compliquée.\n\nSix mois après l'achat, l'immeuble a brûlé.\n\nDeux coups durs en un. Et là, au milieu du chaos, une question simple : est-ce que j'avais vraiment toutes les cartes en main au moment d'acheter ? Est-ce que quelqu'un m'avait vraiment aidé à comprendre ce que je signais ?\n\nLa réponse était non.\n\nC'est pour ça que j'ai changé de côté.\n\nAujourd'hui j'accompagne des vendeurs et des acheteurs sur Paris 18e. Avec mon bagage en conseil et les données réelles du marché — pas des estimations au doigt mouillé.\n\nSi tu penses à vendre ou acheter dans le coin, ce compte est fait pour toi.\n\n👇 Je parle marché, prix, et immobilier sans langue de bois.\n\nTristan Guillot — CAPIFRANCE | Spécialiste Paris 18e"
+  }];
+}
+
+function savePosts() {
+  localStorage.setItem('ig_planner_posts', JSON.stringify(posts));
+  if (posts.length > 0) nextId = Math.max(...posts.map(p => p.id)) + 1;
+}
+
+function getWeekStart(d) {
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const r = new Date(d);
+  r.setDate(d.getDate() + diff);
+  r.setHours(0,0,0,0);
+  return r;
+}
+
+function addDays(d, n) {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+}
+
+function dateStr(d) { return d.toISOString().slice(0,10); }
+function todayStr() { return dateStr(new Date()); }
+
+function formatDate(ds) {
+  const d = new Date(ds);
+  return d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()];
+}
+
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['week','month','list'][i] === v);
+  });
+  render();
+}
+
+function navPrev() {
+  if (currentView === 'week') currentWeekStart = addDays(currentWeekStart, -7);
+  else if (currentView === 'month') currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth()-1, 1);
+  render();
+}
+function navNext() {
+  if (currentView === 'week') currentWeekStart = addDays(currentWeekStart, 7);
+  else if (currentView === 'month') currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth()+1, 1);
+  render();
+}
+function goToday() {
+  currentWeekStart = getWeekStart(new Date());
+  currentMonth = new Date();
+  render();
+}
+
+function render() {
+  renderStats();
+  renderNav();
+  renderFilterBar();
+  if (currentView === 'week') renderWeek();
+  else if (currentView === 'month') renderMonth();
+  else renderList();
+}
+
+function renderStats() {
+  const total = posts.length;
+  const publie = posts.filter(p => p.statut === 'Publié').length;
+  const pret = posts.filter(p => p.statut === 'Prêt').length;
+  const semaine = posts.filter(p => {
+    const ws = getWeekStart(new Date());
+    const we = addDays(ws, 6);
+    return p.date >= dateStr(ws) && p.date <= dateStr(we);
+  }).length;
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total posts</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Publiés</div><div class="stat-value">${publie}</div></div>
+    <div class="stat-card"><div class="stat-label">Prêts à publier</div><div class="stat-value">${pret}</div></div>
+    <div class="stat-card"><div class="stat-label">Cette semaine</div><div class="stat-value">${semaine}</div></div>
+  `;
+}
+
+function renderNav() {
+  const el = document.getElementById('nav-label');
+  if (currentView === 'week') {
+    const end = addDays(currentWeekStart, 6);
+    el.textContent = currentWeekStart.getDate() + ' ' + MONTHS_SHORT[currentWeekStart.getMonth()] + ' — ' + end.getDate() + ' ' + MONTHS_SHORT[end.getMonth()] + ' ' + end.getFullYear();
+  } else if (currentView === 'month') {
+    el.textContent = MONTHS[currentMonth.getMonth()] + ' ' + currentMonth.getFullYear();
+  } else {
+    el.textContent = 'Tous les posts';
+  }
+  document.querySelector('.nav-row').style.display = currentView === 'list' ? 'none' : 'flex';
+}
+
+function renderFilterBar() {
+  if (currentView !== 'list') { document.getElementById('filter-bar-container').innerHTML = ''; return; }
+  const statuts = ['Tous', ...STATUTS];
+  const btns = statuts.map(s => `<button class="filter-btn${filterStatut===s?' active':''}" onclick="setFilter('${s}')">${s}</button>`).join('');
+  document.getElementById('filter-bar-container').innerHTML = `<div class="filter-bar">${btns}</div>`;
+}
+
+function setFilter(s) { filterStatut = s; render(); }
+
+function renderWeek() {
+  const today = todayStr();
+  let cols = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(currentWeekStart, i);
+    const ds = dateStr(d);
+    const dayPosts = posts.filter(p => p.date === ds);
+    const isToday = ds === today;
+
+    const chips = dayPosts.map(p => `
+      <button class="post-chip fmt-${p.format}" onclick="openEdit(${p.id})">
+        <span class="chip-title">${esc(p.titre)}</span>
+        <span class="chip-meta">${p.format} · ${p.statut}</span>
+      </button>`).join('');
+
+    cols += `<div class="day-col${isToday?' is-today':''}">
+      <div class="day-header-row">
+        <span class="day-name">${DAYS_SHORT[i]}</span>
+        <div class="day-num">${d.getDate()}</div>
+      </div>
+      ${chips}
+      <button class="day-add" onclick="openNew('${ds}')">+ Ajouter</button>
+    </div>`;
+  }
+  document.getElementById('content').innerHTML = `<div class="week-grid">${cols}</div>`;
+}
+
+function renderMonth() {
+  const today = todayStr();
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+  const firstDay = new Date(year, month, 1);
+  let startDow = firstDay.getDay();
+  if (startDow === 0) startDow = 7;
+  const startDate = addDays(firstDay, -(startDow-1));
+
+  const wdays = DAYS_SHORT.map(d => `<div class="month-wday">${d}</div>`).join('');
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(startDate, i);
+    const ds = dateStr(d);
+    const inMonth = d.getMonth() === month;
+    const isToday = ds === today;
+    const dayPosts = posts.filter(p => p.date === ds);
+
+    const chips = dayPosts.map(p => `
+      <button class="month-chip fmt-${p.format}" onclick="openEdit(${p.id})" title="${esc(p.titre)}">${esc(p.titre)}</button>`).join('');
+
+    const dayNum = isToday
+      ? `<div class="month-day-num" style="background:var(--text);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;">${d.getDate()}</div>`
+      : `<div class="month-day-num">${d.getDate()}</div>`;
+
+    cells += `<div class="month-cell${!inMonth?' other-month':''}${isToday?' is-today':''}">
+      ${dayNum}
+      ${chips}
+      ${inMonth ? `<button class="month-add-btn" onclick="openNew('${ds}')">+</button>` : ''}
+    </div>`;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="month-weekdays">${wdays}</div>
+    <div class="month-grid">${cells}</div>`;
+}
+
+function renderList() {
+  let filtered = posts.filter(p => filterStatut === 'Tous' || p.statut === filterStatut);
+  filtered.sort((a,b) => a.date.localeCompare(b.date));
+
+  if (filtered.length === 0) {
+    document.getElementById('content').innerHTML = `<div class="empty">Aucun post ${filterStatut !== 'Tous' ? 'avec ce statut' : ''}</div>`;
+    return;
+  }
+
+  const items = filtered.map(p => `
+    <div class="list-item" onclick="openEdit(${p.id})">
+      <div class="list-date">${formatDate(p.date)}</div>
+      <div>
+        <div class="list-title">${esc(p.titre)}</div>
+        <div class="list-pilier">${p.pilier || '—'}</div>
+      </div>
+      <span class="badge fmt-${p.format}">${p.format}</span>
+      <span class="badge stat-${p.statut}">${p.statut}</span>
+    </div>`).join('');
+
+  document.getElementById('content').innerHTML = `<div class="list-view">${items}</div>`;
+}
+
+function openNew(date) {
+  const ds = date || todayStr();
+  showModal({ id: null, date: ds, titre: '', format: 'Photo', statut: 'Idée', pilier: '', visuel: '', objectif: '', legende: '' });
+}
+
+function openEdit(id) {
+  const p = posts.find(p => p.id === id);
+  if (p) showModal({...p});
+}
+
+function showModal(p) {
+  const fmtOpts = FORMATS.map(f => `<option${p.format===f?' selected':''}>${f}</option>`).join('');
+  const statOpts = STATUTS.map(s => `<option${p.statut===s?' selected':''}>${s}</option>`).join('');
+  const pilOpts = ['', ...PILIERS].map(pl => `<option value="${pl}"${p.pilier===pl?' selected':''}>${pl||'— Choisir un pilier —'}</option>`).join('');
+
+  document.getElementById('modal-container').innerHTML = `
+    <div class="modal-overlay" onclick="maybeCloseModal(event)">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title">${p.id ? 'Modifier le post' : 'Nouveau post'}</div>
+          <button class="modal-close" onclick="closeModal()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label class="form-label">Titre du post</label>
+            <input class="form-input" id="f-titre" value="${esc(p.titre)}" placeholder="Ex: Prix au m² rue Lepic — analyse DVF" />
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label">Date de publication</label>
+              <input class="form-input" id="f-date" type="date" value="${p.date}" />
+            </div>
+            <div class="form-row">
+              <label class="form-label">Format</label>
+              <select class="form-select" id="f-format">${fmtOpts}</select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label">Statut</label>
+              <select class="form-select" id="f-statut">${statOpts}</select>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Pilier de contenu</label>
+              <select class="form-select" id="f-pilier">${pilOpts}</select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Visuel prévu</label>
+            <input class="form-input" id="f-visuel" value="${esc(p.visuel)}" placeholder="Ex: Photo dans le 18e, rue Lepic au coucher du soleil" />
+          </div>
+          <div class="form-row">
+            <label class="form-label">Objectif du post</label>
+            <input class="form-input" id="f-objectif" value="${esc(p.objectif)}" placeholder="Ex: Attirer des vendeurs potentiels, montrer mon expertise DVF" />
+          </div>
+          <div class="form-row">
+            <label class="form-label">Script / Légende</label>
+            <textarea class="form-textarea" id="f-legende" placeholder="Texte complet du post ou notes de script...">${esc(p.legende)}</textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          ${p.id ? `<button class="btn-delete" onclick="deletePost(${p.id})">Supprimer ce post</button>` : '<div></div>'}
+          <div class="footer-right">
+            <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+            <button class="btn-save" onclick="savePost(${p.id||'null'})">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function maybeCloseModal(e) {
+  if (e.target.classList.contains('modal-overlay')) closeModal();
+}
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+function savePost(id) {
+  const post = {
+    id: id || nextId++,
+    titre: document.getElementById('f-titre').value.trim() || 'Sans titre',
+    date: document.getElementById('f-date').value,
+    format: document.getElementById('f-format').value,
+    statut: document.getElementById('f-statut').value,
+    pilier: document.getElementById('f-pilier').value,
+    visuel: document.getElementById('f-visuel').value.trim(),
+    objectif: document.getElementById('f-objectif').value.trim(),
+    legende: document.getElementById('f-legende').value.trim(),
+  };
+  if (id) {
+    const idx = posts.findIndex(p => p.id === id);
+    if (idx !== -1) posts[idx] = post;
+  } else {
+    posts.push(post);
+  }
+  savePosts();
+  closeModal();
+  render();
+}
+
+function deletePost(id) {
+  if (!confirm('Supprimer ce post ?')) return;
+  posts = posts.filter(p => p.id !== id);
+  savePosts();
+  closeModal();
+  render();
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+render();
+</script>
+</body>
+</html>
